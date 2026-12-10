@@ -57,7 +57,7 @@ def pokey_tree_thingy(side: str, num: int, returns: bool):
     t.end_fill()
 
 t.seth(0)
-t.color("#44ff44")
+t.color("#228822")
 t.seth(225)
 pokey_tree_thingy("left", 7, True)
 t.seth(315)
@@ -136,7 +136,7 @@ t.forward(575.9)
 t.end_fill()
 
 
-#Baubles
+#Is the point on the tree? (uses ray casting)
 canvas = window.getcanvas()
 def point_in_polygon(x, y, polygon):
     inside = False
@@ -151,11 +151,50 @@ def point_in_polygon(x, y, polygon):
         j = i
     return inside
 
+
+#Lights
+colours = ["red", "orange", "yellow", "green", "blue", "indigo", "violet"]
+t.color(colours[colour_choice := random.randint(0, 6)])
+lights = []
+
+#Create lights
+def create_light(x, y, colour):
+    light = canvas.create_oval(x-3, -y-3, x+3, -y+3, fill=colour, outline=colour)
+    lights.append(light)
+
+#Draw lights
+def draw_light():
+    x = random.randint(-250, 250)
+    y = random.randint(-250, 300)
+    if any(point_in_polygon(x, y, polygon) for polygon in tree_collision):
+        create_light(x, y, colours[colour_choice])
+
+while len(lights) < 100:
+    draw_light()
+
+#Update lights
+def update_lights():
+    global colour_choice
+    colour_choice = (colour_choice+1)%7
+    for light in lights:
+        canvas.itemconfig(light, fill=colours[colour_choice], outline=colours[colour_choice])
+    window.ontimer(update_lights, 2000)
+
+
+#Baubles
 def draw_bauble():
+    t.seth(0)
+    #Draw the bit the bauble hangs from
+    t.color("#646464")
+    t.begin_fill()
+    for k in range(5):
+        t.forward(10 if k < 4 else 5)
+        t.right(90)
+    t.end_fill()
     t.penup()
+    #Draw the actual bauble
     t.color((random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)))
-    t.seth(270)
-    t.forward(100)
+    t.forward(110)
     t.seth(0)
     t.pendown()
     t.begin_fill()
@@ -171,13 +210,16 @@ def bauble_overlapping(x, y):
             return True
     return False
 
-bauble_count = 0
 t.penup()
-while bauble_count < 5:
+while len(bauble_positions) < 7:
     x = random.randint(-250, 250)
     y = random.randint(-250, 300)
     if any(point_in_polygon(x, y, polygon) for polygon in tree_collision) and not bauble_overlapping(x, y):
         t.goto(x, y)
         draw_bauble()
         bauble_positions.append((x, y))
-        bauble_count += 1
+
+#Main loop
+update_lights()
+
+window.mainloop()
