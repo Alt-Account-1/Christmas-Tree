@@ -22,7 +22,7 @@ t.pendown()
 #Snow
 for k in range(32):
     t.begin_fill()
-    t.circle(random.randint(0, 25) + 25)
+    t.circle(random.randint(25, 50))
     t.end_fill()
     t.penup()
     t.forward(50)
@@ -37,6 +37,25 @@ for k in range(2):
     t.forward(120)
     t.left(90)
 t.end_fill()
+
+
+#Falling snow
+t.color("#ffffff")
+for i in range(10):
+    for j in range(8):
+        t.penup()
+        t.goto(500 - 100*(10-i), 400 - 100*(8-j))
+        draw_snow = random.randint(0, 5)
+        if draw_snow:
+            size = random.randint(10, 25)
+            t.forward(random.randint(0, 100-size))
+            t.seth(270)
+            t.forward(random.randint(0, 100-size))
+            t.pendown()
+            t.begin_fill()
+            t.circle(size)
+            t.end_fill()
+            t.penup()
 
 
 #Tree outline
@@ -169,7 +188,7 @@ def draw_light():
     if any(point_in_polygon(x, y, polygon) for polygon in tree_collision):
         create_light(x, y, colours[colour_choice])
 
-while len(lights) < 100:
+while len(lights) < 200:
     draw_light()
 
 #Update lights
@@ -218,6 +237,20 @@ while len(bauble_positions) < 7:
         t.goto(x, y)
         draw_bauble()
         bauble_positions.append((x, y))
+
+
+#Star
+t.goto(0, 350)
+t.seth(0)
+t.forward(65.45)
+t.seth(180)
+t.color("#bbbb44")
+t.begin_fill()
+for k in range(5):
+    t.forward(100)
+    t.left(144)
+t.end_fill()
+
 
 #Main loop
 update_lights()
