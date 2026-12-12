@@ -1,6 +1,7 @@
 #Modules reqired
 import turtle
 import random
+import math
 
 
 #Initialisation
@@ -59,7 +60,7 @@ for i in range(10):
 
 
 #Tree outline
-def pokey_tree_thingy(side: str, num: int, returns: bool):
+def pokey_tree_thingy(side: str, num: int, returns: bool) -> None:
     t.penup()
     t.goto(0, 350)
     t.pendown()
@@ -157,7 +158,7 @@ t.end_fill()
 
 #Is the point on the tree? (uses ray casting)
 canvas = window.getcanvas()
-def point_in_polygon(x, y, polygon):
+def point_in_polygon(x: int, y: int, polygon: list[tuple[int, ...]]) -> bool:
     inside = False
     n = len(polygon)
     j = n - 1
@@ -177,12 +178,12 @@ t.color(colours[colour_choice := random.randint(0, 6)])
 lights = []
 
 #Create lights
-def create_light(x, y, colour):
+def create_light(x: int, y: int , colour: str) -> None:
     light = canvas.create_oval(x-3, -y-3, x+3, -y+3, fill=colour, outline=colour)
     lights.append(light)
 
 #Draw lights
-def draw_light():
+def draw_light() -> None:
     x = random.randint(-250, 250)
     y = random.randint(-250, 300)
     if any(point_in_polygon(x, y, polygon) for polygon in tree_collision):
@@ -192,7 +193,7 @@ while len(lights) < 200:
     draw_light()
 
 #Update lights
-def update_lights():
+def update_lights() -> None:
     global colour_choice
     colour_choice = (colour_choice+1)%7
     for light in lights:
@@ -201,7 +202,7 @@ def update_lights():
 
 
 #Baubles
-def draw_bauble():
+def draw_bauble() -> None:
     t.seth(0)
     #Draw the bit the bauble hangs from
     t.color("#646464")
@@ -222,7 +223,7 @@ def draw_bauble():
     t.penup()
 
 bauble_positions = []
-def bauble_overlapping(x, y):
+def bauble_overlapping(x: int, y: int) -> bool:
     for bx, by in bauble_positions:
         distance = ((x - bx)**2 + (y - by)**2)**0.5
         if distance < 100:
@@ -240,19 +241,72 @@ while len(bauble_positions) < 7:
 
 
 #Star
-t.goto(0, 350)
-t.seth(0)
-t.forward(65.45)
-t.seth(180)
-t.color("#bbbb44")
-t.begin_fill()
-for k in range(5):
-    t.forward(100)
-    t.left(144)
-t.end_fill()
+def star(size: int, colour: str) -> None:
+    star_t.color(colour)
+    start_x, start_y = star_t.position()
+    star_t.begin_fill()
+    for k in range(5):
+        star_t.forward(size)
+        star_t.left(144)
+    star_t.end_fill()
+
+    centre_x = start_x - size/2
+    centre_y = start_y - size/(2*math.tan(math.radians(72)))
+    radius = size/(2*math.sin(math.radians(72))) * ((3-math.sqrt(5))/2)
+    star_t.penup()
+    for k in range(5):
+        angle = math.radians(54 + 72*k)
+        x = centre_x + radius*math.cos(angle)
+        y = centre_y + radius*math.sin(angle)
+        if k == 0:
+            star_t.goto(x, y)
+            star_t.pendown()
+            star_t.begin_fill()
+        else:
+            star_t.goto(x, y)
+
+    star_t.end_fill()
+    star_t.penup()
+    star_t.goto(start_x, start_y)
+    star_t.seth(180)
+    star_t.pendown()
+
+
+yellow_colours = ["#bbbb00", "#cccc44", "#dddd88", "#eeeebb", "#ffffff"]
+
+star_t = turtle.Turtle()
+star_t.speed(0)
+star_t.hideturtle()
+window.tracer(0)
+star_colour_index = 0
+
+def draw_stars(start_colour_index: int) -> None:
+    star_t.clear()
+    star_t.penup()
+    star_t.goto(0, 350)
+    star_t.pendown()
+    star_t.seth(0)
+    star_t.forward(50)
+    star_t.seth(180)
+    for k in range(5):
+        colour = yellow_colours[(k + start_colour_index)%5]
+        star(100-20*k, colour)
+        star_t.seth(198)
+        star_t.forward(20/(2*math.sin(0.4*math.pi)))
+        star_t.seth(180)
+    window.update()
+
+draw_stars(star_colour_index)
+
+def update_stars() -> None:
+    global star_colour_index
+    star_colour_index = (star_colour_index + 1) % 5
+    draw_stars(star_colour_index)
+    window.ontimer(update_stars, 250)
 
 
 #Main loop
 update_lights()
+update_stars()
 
 window.mainloop()
