@@ -1,7 +1,9 @@
 #Modules reqired
 import turtle
+from PIL import Image, ImageDraw, ImageChops, ImageTk
 import random
 import math
+import pygame
 
 
 #Initialisation
@@ -39,24 +41,6 @@ for k in range(2):
     t.left(90)
 t.end_fill()
 
-
-#Falling snow
-t.color("#ffffff")
-for i in range(10):
-    for j in range(8):
-        t.penup()
-        t.goto(500 - 100*(10-i), 400 - 100*(8-j))
-        draw_snow = random.randint(0, 5)
-        if draw_snow:
-            size = random.randint(10, 25)
-            t.forward(random.randint(0, 100-size))
-            t.seth(270)
-            t.forward(random.randint(0, 100-size))
-            t.pendown()
-            t.begin_fill()
-            t.circle(size)
-            t.end_fill()
-            t.penup()
 
 
 #Tree outline
@@ -139,7 +123,17 @@ middle_tree = [
     (-188.86, -293.75),
     (0, 350)
 ]
-tree_collision = [left_tree + right_tree + middle_tree]
+tree_collision = [left_tree, right_tree, middle_tree]
+
+tree_mask = Image.new("L", (1000, 800), 255)
+mask_draw = ImageDraw.Draw(tree_mask)
+
+for polygon in [left_tree, right_tree, middle_tree]:
+    points = [
+        (round(x + 500), round(400 - y))
+        for x, y in polygon
+    ]
+    mask_draw.polygon(points, fill=0)
 
 #Tree stump
 t.color("#996622")
@@ -305,8 +299,89 @@ def update_stars() -> None:
     window.ontimer(update_stars, 250)
 
 
-#Main loop
-update_lights()
-update_stars()
+#Falling snow
+snowflakes = [
+    [
+        random.randint(-500, 500),
+        random.randint(-400, 400),
+        random.randint(3, 8),
+        random.uniform(1, 3)
+    ]
+    for k in range(100)
+]
 
+def draw_falling_snow() -> Image.Image:
+    snow_image = Image.new("RGBA", (1000, 800), (0, 0, 0, 0))
+    snow_draw = ImageDraw.Draw(snow_image)
+
+    for x, y, size, speed in snowflakes:
+        px = round(x + 500)
+        py = round(400 - y)
+
+        snow_draw.ellipse(
+            (px-size, py-size, px+size, py+size),
+            fill=(255, 255, 255, 255)
+        )
+
+    alpha = ImageChops.multiply(
+        snow_image.getchannel("A"),
+        tree_mask
+    )
+
+    snow_image.putalpha(alpha)
+
+    return snow_image
+
+snow_photo = None
+snow_item = None
+
+def display_snow() -> None:
+    global snow_photo, snow_item
+
+    snow_image = draw_falling_snow()
+    snow_photo = ImageTk.PhotoImage(snow_image)
+
+    if snow_item is None:
+        snow_item = canvas.create_image(
+            -500, -400,
+            anchor="nw",
+            image=snow_photo
+        )
+
+        canvas.tag_lower(snow_item)
+
+    else:
+        canvas.itemconfig(snow_item, image=snow_photo)
+
+def update_snow() -> None:
+    for snowflake in snowflakes:
+        snowflake[1] -= snowflake[3]
+
+        if snowflake[1] < -400:
+            snowflake[0] = random.randint(-500, 500)
+            snowflake[1] = 400
+
+    display_snow()
+
+    window.ontimer(update_snow, 30)
+
+
+#Pre-main-loop
+pygame.init()
+sfx = pygame.mixer.Sound("LIGHTS-CAMERA-ACTION.mp3")
+sfx_channel = pygame.mixer.Channel(1)
+sfx_channel.play(sfx)
+
+#Main loop
+def start_animations() -> None:
+    if sfx_channel.get_busy():
+        window.ontimer(start_animations, 100)
+    else:
+        update_lights()
+        update_stars()
+        update_snow()
+        pygame.mixer.music.load("Jingle Bells.mp3")
+        pygame.mixer.music.play(-1)
+
+window.ontimer(start_animations, 100)
 window.mainloop()
