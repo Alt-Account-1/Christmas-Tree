@@ -313,23 +313,18 @@ snowflakes = [
 def draw_falling_snow() -> Image.Image:
     snow_image = Image.new("RGBA", (1000, 800), (0, 0, 0, 0))
     snow_draw = ImageDraw.Draw(snow_image)
-
     for x, y, size, speed in snowflakes:
         px = round(x + 500)
         py = round(400 - y)
-
         snow_draw.ellipse(
             (px-size, py-size, px+size, py+size),
             fill=(255, 255, 255, 255)
         )
-
     alpha = ImageChops.multiply(
         snow_image.getchannel("A"),
         tree_mask
     )
-
     snow_image.putalpha(alpha)
-
     return snow_image
 
 snow_photo = None
@@ -337,32 +332,25 @@ snow_item = None
 
 def display_snow() -> None:
     global snow_photo, snow_item
-
     snow_image = draw_falling_snow()
     snow_photo = ImageTk.PhotoImage(snow_image)
-
     if snow_item is None:
         snow_item = canvas.create_image(
             -500, -400,
             anchor="nw",
             image=snow_photo
         )
-
         canvas.tag_lower(snow_item)
-
     else:
         canvas.itemconfig(snow_item, image=snow_photo)
 
 def update_snow() -> None:
     for snowflake in snowflakes:
         snowflake[1] -= snowflake[3]
-
         if snowflake[1] < -400:
             snowflake[0] = random.randint(-500, 500)
             snowflake[1] = 400
-
     display_snow()
-
     window.ontimer(update_snow, 30)
 
 
