@@ -366,6 +366,45 @@ def update_snow() -> None:
     window.ontimer(update_snow, 30)
 
 
+#Presents
+def draw_present(pos: tuple[int, int], size: int, colour: tuple[int, int, int]) -> None:
+    t.penup()
+    t.goto(pos)
+    t.seth(0)
+    t.pendown()
+    #Box
+    t.color(colour)
+    t.begin_fill()
+    for k in range(4):
+        t.forward(size)
+        t.right(90)
+    t.end_fill()
+    #Lid
+    t.color((colour[0] - 34, colour[1] - 34, max(colour[2] - 34, 0)))
+    t.penup()
+    t.seth(180)
+    t.forward(size/10)
+    t.seth(0)
+    t.begin_fill()
+    for k in range(4):
+        t.forward(size*1.2 if k % 2 == 0 else size*0.3)
+        t.right(90)
+    t.end_fill()
+    #Ribbon
+    t.color("#ffd700")
+    t.seth(0)
+    t.forward(size*0.6 - size/10)
+    t.seth(270)
+    t.begin_fill()
+    for k in range(4):
+        t.forward(size*1.3 if k % 2 == 0 else size/6)
+        t.left(90)
+    t.end_fill()
+
+draw_present((random.randint(-300, -100), -300), 100, (255, 64, 0))
+draw_present((random.randint(100, 300), -300), 100, (64, 255, 0))
+
+
 #Pre-main-loop
 pygame.init()
 sfx = pygame.mixer.Sound("LIGHTS-CAMERA-ACTION.mp3")
@@ -382,6 +421,8 @@ def start_animations() -> None:
         update_snow()
         pygame.mixer.music.load("Jingle Bells.mp3")
         pygame.mixer.music.play(-1)
+
+t.hideturtle()
 
 window.ontimer(start_animations, 100)
 window.mainloop()
