@@ -1,6 +1,8 @@
 #Modules reqired
 import turtle
 from PIL import Image, ImageDraw, ImageChops, ImageTk
+from pathlib import Path
+import sys
 import random
 import math
 import pygame
@@ -14,7 +16,8 @@ window = turtle.Screen()
 window.bgcolor("#0088ff")
 window.setup(width=1000, height=800)
 window.colormode(255)
-
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+SOUNDS_DIR = BASE_DIR / "Sounds"
 
 #Initial movement
 t.penup()
@@ -395,7 +398,7 @@ draw_present((random.randint(100, 300), -300), 100, (64, 255, 0))
 
 #Pre-main-loop
 pygame.init()
-sfx = pygame.mixer.Sound("LIGHTS-CAMERA-ACTION.mp3")
+sfx = pygame.mixer.Sound(SOUNDS_DIR / "LIGHTS-CAMERA-ACTION.mp3")
 sfx_channel = pygame.mixer.Channel(1)
 sfx_channel.play(sfx)
 
@@ -407,7 +410,7 @@ def start_animations() -> None:
         update_lights()
         update_stars()
         update_snow()
-        pygame.mixer.music.load("Jingle Bells.mp3")
+        pygame.mixer.music.load(SOUNDS_DIR / "Jingle Bells.mp3")
         pygame.mixer.music.play(-1)
 
 t.hideturtle()
